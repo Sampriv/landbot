@@ -3,18 +3,103 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Landbot</title>
+    <title>Landbot — AI Landlord</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main>
-      <p class="eyebrow">Knot room starter</p>
-      <h1>Landbot is alive.</h1>
-      <p>
-        This tiny app exists so the empty repository has a heartbeat while Knot
-        coordinates work around it.
-      </p>
-      <a href="https://github.com/Sampriv/landbot.git">Repository</a>
-    </main>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AI landlord MVP</p>
+          <h1>Portfolio</h1>
+        </div>
+        <dl class="stats" id="summary">
+          <div><dt>Properties</dt><dd data-key="properties">—</dd></div>
+          <div><dt>Units</dt><dd data-key="units">—</dd></div>
+          <div><dt>Tenants</dt><dd data-key="tenants">—</dd></div>
+          <div><dt>Vacant</dt><dd data-key="vacantUnits">—</dd></div>
+          <div><dt>Monthly rent</dt><dd data-key="monthlyRentCents">—</dd></div>
+        </dl>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-panel="properties" role="tab">Properties</button>
+        <button class="tab" data-panel="units" role="tab">Units</button>
+        <button class="tab" data-panel="tenants" role="tab">Tenants</button>
+      </nav>
+
+      <main>
+        <section class="panel active" id="panel-properties">
+          <div class="panel-head">
+            <h2>Properties</h2>
+            <button type="button" class="btn" id="toggle-property-form">Add property</button>
+          </div>
+          <form class="card form hidden" id="property-form">
+            <label>Name<input name="name" required placeholder="Oak Street Duplex" /></label>
+            <label>Address<input name="address" required placeholder="12 Oak St, Portland" /></label>
+            <label>Type
+              <select name="type">
+                <option value="multi-family">Multi-family</option>
+                <option value="single-family">Single-family</option>
+                <option value="condo">Condo</option>
+                <option value="commercial">Commercial</option>
+              </select>
+            </label>
+            <button type="submit" class="btn primary">Save property</button>
+          </form>
+          <ul class="list" id="property-list"></ul>
+        </section>
+
+        <section class="panel" id="panel-units">
+          <div class="panel-head">
+            <h2>Units</h2>
+            <button type="button" class="btn" id="toggle-unit-form">Add unit</button>
+          </div>
+          <form class="card form hidden" id="unit-form">
+            <label>Property
+              <select name="propertyId" required id="unit-property-select"></select>
+            </label>
+            <label>Label<input name="label" required placeholder="Unit 2A" /></label>
+            <div class="row">
+              <label>Bedrooms<input name="bedrooms" type="number" min="0" value="1" /></label>
+              <label>Bathrooms<input name="bathrooms" type="number" min="0" value="1" /></label>
+            </div>
+            <label>Monthly rent ($)<input name="rentDollars" type="number" min="0" step="0.01" required /></label>
+            <label>Status
+              <select name="status">
+                <option value="vacant">Vacant</option>
+                <option value="occupied">Occupied</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </label>
+            <button type="submit" class="btn primary">Save unit</button>
+          </form>
+          <ul class="list" id="unit-list"></ul>
+        </section>
+
+        <section class="panel" id="panel-tenants">
+          <div class="panel-head">
+            <h2>Tenants</h2>
+            <button type="button" class="btn" id="toggle-tenant-form">Add tenant</button>
+          </div>
+          <form class="card form hidden" id="tenant-form">
+            <label>Unit
+              <select name="unitId" required id="tenant-unit-select"></select>
+            </label>
+            <label>Name<input name="name" required placeholder="Alex Rivera" /></label>
+            <label>Email<input name="email" type="email" required placeholder="alex@example.com" /></label>
+            <label>Phone<input name="phone" placeholder="(555) 123-4567" /></label>
+            <div class="row">
+              <label>Lease start<input name="leaseStart" type="date" required /></label>
+              <label>Lease end<input name="leaseEnd" type="date" required /></label>
+            </div>
+            <button type="submit" class="btn primary">Save tenant</button>
+          </form>
+          <ul class="list" id="tenant-list"></ul>
+        </section>
+      </main>
+    </div>
+    <p class="toast hidden" id="toast" role="status"></p>
+    <script src="/app.js" type="module"></script>
   </body>
 </html>

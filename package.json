@@ -2,9 +2,10 @@
   "name": "landbot",
   "version": "0.1.0",
   "private": true,
-  "description": "Tiny starter app for a Knot room.",
+  "description": "AI landlord MVP — property, unit, and tenant management.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/**/*.test.js"
   },
   "engines": {
     "node": ">=18"
