@@ -2,11 +2,16 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { Store } = require("./lib/store");
+const { MaintenanceStore } = require("./lib/maintenance/store");
+const { createMaintenanceHandlers } = require("./lib/maintenance/handlers");
 
 const port = Number(process.env.PORT || 3000);
 const publicDir = path.join(__dirname, "public");
 const dataPath = path.join(__dirname, "data", "landlord.json");
+const maintenancePath = path.join(__dirname, "data", "maintenance.json");
 const store = new Store(dataPath);
+const maintenanceStore = new MaintenanceStore(maintenancePath);
+const maintenanceApi = createMaintenanceHandlers(maintenanceStore);
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -93,6 +98,17 @@ async function handleApi(req, res, urlPath) {
         sendJson(res, 201, tenant);
         return true;
       }
+    }
+    if (urlPath.startsWith("/api/maintenance/")) {
+      const handled = await maintenanceApi.handle(
+        req,
+        res,
+        urlPath,
+        readBody,
+        sendJson,
+        parseQuery,
+      );
+      if (handled) return;
     }
   } catch (err) {
     sendJson(res, 400, { error: err.message });

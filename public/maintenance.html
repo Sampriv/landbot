@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maintenance — Landbot</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .maint-shell { width: min(960px, 94vw); margin: 0 auto; padding: 32px 0 64px; }
+      .grid { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+      .panel { padding: 18px; }
+      .ticket { padding: 14px; margin-bottom: 10px; }
+      .urgency-emergency { border-left: 4px solid #8b1e1e; }
+      .urgency-high { border-left: 4px solid #b14c2e; }
+      .urgency-normal { border-left: 4px solid #22665b; }
+      .urgency-low { border-left: 4px solid #5c574f; }
+      .steps { margin: 8px 0 0; padding-left: 18px; color: var(--muted, #5c574f); }
+      @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="maint-shell">
+      <p class="eyebrow">AI maintenance</p>
+      <h1>Intake &amp; triage</h1>
+      <p><a href="/">← Portfolio</a></p>
+
+      <div class="grid">
+        <section class="card panel">
+          <h2>Tenant request</h2>
+          <form id="intake-form" class="form">
+            <label>Unit ID<input name="unitId" required placeholder="unit_abc123" /></label>
+            <label>Title<input name="title" required placeholder="Kitchen sink leaking" /></label>
+            <label>Description<textarea name="description" rows="4" required placeholder="Describe the issue…"></textarea></label>
+            <button type="submit" class="btn primary">Submit &amp; triage</button>
+          </form>
+        </section>
+
+        <section class="card panel">
+          <h2>Operator queue</h2>
+          <ul id="ticket-list" class="list"></ul>
+        </section>
+      </div>
+    </div>
+    <script src="/maintenance.js" type="module"></script>
+  </body>
+</html>
