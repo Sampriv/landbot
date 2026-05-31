@@ -47,7 +47,70 @@ test("creates property, unit, and tenant with summary", () => {
   assert.equal(summary.tenants, 1);
   assert.equal(summary.vacantUnits, 0);
   assert.equal(summary.monthlyRentCents, 180000);
+  assert.equal(summary.outstandingBalanceCents, 0);
+  assert.equal(summary.collectedCents, 0);
   assert.equal(tenant.name, "Alex Rivera");
+
+  fs.unlinkSync(filePath);
+});
+
+test("tracks rent charges, payments, and tenant balances", () => {
+  const filePath = tempStorePath();
+  const store = new Store(filePath);
+
+  const property = store.addProperty({ name: "Park View", address: "99 Park Ave" });
+  const unit = store.addUnit({
+    propertyId: property.id,
+    label: "3B",
+    rentCents: 210000,
+  });
+  const tenant = store.addTenant({
+    unitId: unit.id,
+    name: "Morgan Chen",
+    email: "morgan@example.com",
+    leaseStart: "2026-01-01",
+    leaseEnd: "2026-12-31",
+  });
+
+  store.addLedgerEntry({
+    tenantId: tenant.id,
+    type: "charge",
+    amountCents: 210000,
+    description: "June rent",
+    effectiveDate: "2026-06-01",
+  });
+  store.addLedgerEntry({
+    tenantId: tenant.id,
+    type: "payment",
+    amountCents: 150000,
+    description: "Partial payment",
+    effectiveDate: "2026-06-05",
+  });
+
+  assert.equal(store.listLedgerEntries().length, 2);
+  assert.equal(store.tenantBalances()[tenant.id], 60000);
+
+  const summary = store.summary();
+  assert.equal(summary.outstandingBalanceCents, 60000);
+  assert.equal(summary.collectedCents, 150000);
+
+  fs.unlinkSync(filePath);
+});
+
+test("rejects ledger entry for missing tenant", () => {
+  const filePath = tempStorePath();
+  const store = new Store(filePath);
+
+  assert.throws(
+    () =>
+      store.addLedgerEntry({
+        tenantId: "ten_missing",
+        amountCents: 1000,
+        description: "Late fee",
+        effectiveDate: "2026-06-01",
+      }),
+    /tenant not found/,
+  );
 
   fs.unlinkSync(filePath);
 });

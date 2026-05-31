@@ -94,6 +94,23 @@ async function handleApi(req, res, urlPath) {
         return true;
       }
     }
+
+    if (urlPath === "/api/ledger") {
+      const query = parseQuery(req.url);
+      if (req.method === "GET") {
+        sendJson(res, 200, {
+          entries: store.listLedgerEntries(query),
+          balances: store.tenantBalances(),
+        });
+        return true;
+      }
+      if (req.method === "POST") {
+        const body = await readBody(req);
+        const entry = store.addLedgerEntry(body);
+        sendJson(res, 201, entry);
+        return true;
+      }
+    }
   } catch (err) {
     sendJson(res, 400, { error: err.message });
     return true;

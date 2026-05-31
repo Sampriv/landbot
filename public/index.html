@@ -19,6 +19,8 @@
           <div><dt>Tenants</dt><dd data-key="tenants">—</dd></div>
           <div><dt>Vacant</dt><dd data-key="vacantUnits">—</dd></div>
           <div><dt>Monthly rent</dt><dd data-key="monthlyRentCents">—</dd></div>
+          <div><dt>Outstanding</dt><dd data-key="outstandingBalanceCents">—</dd></div>
+          <div><dt>Collected</dt><dd data-key="collectedCents">—</dd></div>
         </dl>
       </header>
 
@@ -26,6 +28,7 @@
         <button class="tab active" data-panel="properties" role="tab">Properties</button>
         <button class="tab" data-panel="units" role="tab">Units</button>
         <button class="tab" data-panel="tenants" role="tab">Tenants</button>
+        <button class="tab" data-panel="ledger" role="tab">Ledger</button>
       </nav>
 
       <main>
@@ -96,6 +99,40 @@
             <button type="submit" class="btn primary">Save tenant</button>
           </form>
           <ul class="list" id="tenant-list"></ul>
+        </section>
+
+        <section class="panel" id="panel-ledger">
+          <div class="panel-head">
+            <h2>Rent ledger</h2>
+            <button type="button" class="btn" id="toggle-ledger-form">Add entry</button>
+          </div>
+          <form class="card form hidden" id="ledger-form">
+            <label>Tenant
+              <select name="tenantId" required id="ledger-tenant-select"></select>
+            </label>
+            <div class="row">
+              <label>Type
+                <select name="type">
+                  <option value="charge">Charge</option>
+                  <option value="payment">Payment</option>
+                </select>
+              </label>
+              <label>Amount ($)<input name="amountDollars" type="number" min="0.01" step="0.01" required /></label>
+            </div>
+            <label>Description<input name="description" required placeholder="June rent" /></label>
+            <label>Effective date<input name="effectiveDate" type="date" required /></label>
+            <button type="submit" class="btn primary">Save entry</button>
+          </form>
+          <div class="ledger-grid">
+            <section class="card ledger-card">
+              <h3>Tenant balances</h3>
+              <ul class="list compact" id="balance-list"></ul>
+            </section>
+            <section class="card ledger-card">
+              <h3>Recent activity</h3>
+              <ul class="list compact" id="ledger-list"></ul>
+            </section>
+          </div>
         </section>
       </main>
     </div>

@@ -37,8 +37,7 @@ async function refreshSummary() {
   const summary = await api("/api/summary");
   $$("#summary [data-key]").forEach((el) => {
     const key = el.dataset.key;
-    el.textContent =
-      key === "monthlyRentCents" ? formatMoney(summary[key]) : String(summary[key]);
+    el.textContent = key.endsWith("Cents") ? formatMoney(summary[key]) : String(summary[key]);
   });
 }
 
@@ -49,6 +48,11 @@ function propertyLabel(properties, id) {
 function unitLabel(units, id) {
   const unit = units.find((u) => u.id === id);
   return unit ? `${unit.label} (${formatMoney(unit.rentCents)}/mo)` : id;
+}
+
+function tenantLabel(tenants, units, id) {
+  const tenant = tenants.find((t) => t.id === id);
+  return tenant ? `${tenant.name} · ${unitLabel(units, tenant.unitId)}` : id;
 }
 
 async function refreshProperties() {
@@ -122,6 +126,52 @@ async function refreshTenants(units) {
         )
         .join("")
     : `<li class="empty">No tenants yet.</li>`;
+
+  const select = $("#ledger-tenant-select");
+  select.innerHTML = tenants.length
+    ? tenants
+        .map((t) => `<option value="${t.id}">${escapeHtml(tenantLabel(tenants, units, t.id))}</option>`)
+        .join("")
+    : `<option value="">Add a tenant first</option>`;
+  select.disabled = !tenants.length;
+
+  return tenants;
+}
+
+async function refreshLedger(tenants, units) {
+  const ledger = await api("/api/ledger");
+  const balances = Object.entries(ledger.balances).sort((a, b) => b[1] - a[1]);
+  const balanceList = $("#balance-list");
+  balanceList.innerHTML = balances.length
+    ? balances
+        .map(
+          ([tenantId, balance]) => `
+        <li class="item compact-row">
+          <div>
+            <strong>${escapeHtml(tenantLabel(tenants, units, tenantId))}</strong>
+            <span class="meta">${balance > 0 ? "Amount due" : "Paid up"}</span>
+          </div>
+          <span class="rent ${balance > 0 ? "due" : "paid"}">${formatMoney(balance)}</span>
+        </li>`,
+        )
+        .join("")
+    : `<li class="empty">No tenant balances yet.</li>`;
+
+  const ledgerList = $("#ledger-list");
+  ledgerList.innerHTML = ledger.entries.length
+    ? ledger.entries
+        .map(
+          (entry) => `
+        <li class="item compact-row">
+          <div>
+            <strong>${escapeHtml(entry.description)}</strong>
+            <span class="meta">${escapeHtml(tenantLabel(tenants, units, entry.tenantId))} · ${escapeHtml(entry.effectiveDate)}</span>
+          </div>
+          <span class="ledger-amount ${entry.type}">${entry.type === "payment" ? "-" : "+"}${formatMoney(entry.amountCents)}</span>
+        </li>`,
+        )
+        .join("")
+    : `<li class="empty">No ledger activity yet.</li>`;
 }
 
 function escapeHtml(value) {
@@ -136,7 +186,8 @@ async function refreshAll() {
   await refreshSummary();
   const properties = await refreshProperties();
   const units = await refreshUnits(properties);
-  await refreshTenants(units);
+  const tenants = await refreshTenants(units);
+  await refreshLedger(tenants, units);
 }
 
 function wireTabs() {
@@ -154,6 +205,9 @@ function wireToggles() {
   });
   $("#toggle-tenant-form").addEventListener("click", () => {
     $("#tenant-form").classList.toggle("hidden");
+  });
+  $("#toggle-ledger-form").addEventListener("click", () => {
+    $("#ledger-form").classList.toggle("hidden");
   });
 }
 
@@ -205,6 +259,28 @@ function wireForms() {
       form.reset();
       form.classList.add("hidden");
       showToast("Tenant saved");
+      await refreshAll();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  $("#ledger-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    const body = {
+      tenantId: data.tenantId,
+      type: data.type,
+      amountCents: Math.round(Number(data.amountDollars) * 100),
+      description: data.description,
+      effectiveDate: data.effectiveDate,
+    };
+    try {
+      await api("/api/ledger", { method: "POST", body: JSON.stringify(body) });
+      form.reset();
+      form.classList.add("hidden");
+      showToast("Ledger entry saved");
       await refreshAll();
     } catch (err) {
       showToast(err.message, true);

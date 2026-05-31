@@ -84,6 +84,7 @@ h1 {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
 }
@@ -237,6 +238,58 @@ h1 {
   white-space: nowrap;
 }
 
+.rent.due {
+  color: var(--accent-2);
+}
+
+.rent.paid {
+  color: var(--accent);
+}
+
+.ledger-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+}
+
+.ledger-card {
+  padding: 18px;
+}
+
+.ledger-card h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+}
+
+.compact {
+  gap: 10px;
+}
+
+.compact-row {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.compact-row:last-child {
+  border-bottom: 0;
+}
+
+.ledger-amount {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ledger-amount.charge {
+  color: var(--accent-2);
+}
+
+.ledger-amount.payment {
+  color: var(--accent);
+}
+
 .empty {
   padding: 24px;
   color: var(--muted);
@@ -292,6 +345,10 @@ h1 {
   .item {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .ledger-grid {
+    grid-template-columns: 1fr;
   }
 
   .row {
