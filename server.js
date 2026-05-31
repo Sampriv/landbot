@@ -4,14 +4,19 @@ const path = require("path");
 const { Store } = require("./lib/store");
 const { MaintenanceStore } = require("./lib/maintenance/store");
 const { createMaintenanceHandlers } = require("./lib/maintenance/handlers");
+const { MessagingStore } = require("./lib/messaging/store");
+const { createMessagingHandlers } = require("./lib/messaging/handlers");
 
 const port = Number(process.env.PORT || 3000);
 const publicDir = path.join(__dirname, "public");
 const dataPath = path.join(__dirname, "data", "landlord.json");
 const maintenancePath = path.join(__dirname, "data", "maintenance.json");
+const messagesPath = path.join(__dirname, "data", "messages.json");
 const store = new Store(dataPath);
 const maintenanceStore = new MaintenanceStore(maintenancePath);
+const messagingStore = new MessagingStore(messagesPath);
 const maintenanceApi = createMaintenanceHandlers(maintenanceStore);
+const messagingApi = createMessagingHandlers(messagingStore);
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -108,6 +113,10 @@ async function handleApi(req, res, urlPath) {
         sendJson,
         parseQuery,
       );
+      if (handled) return;
+    }
+    if (urlPath.startsWith("/api/messages/")) {
+      const handled = await messagingApi.handle(req, res, urlPath, readBody, sendJson);
       if (handled) return;
     }
   } catch (err) {

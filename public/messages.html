@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Messages — Landbot</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .msg-shell { width: min(1000px, 94vw); margin: 0 auto; padding: 32px 0 64px; }
+      .layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+      .thread-list button { width: 100%; text-align: left; margin-bottom: 8px; }
+      .bubble { padding: 12px 14px; margin: 8px 0; border-radius: 12px; max-width: 85%; }
+      .bubble.tenant { background: rgba(34,102,91,0.12); margin-right: auto; }
+      .bubble.landlord { background: rgba(177,76,46,0.12); margin-left: auto; }
+      .bubble.draft { border: 2px dashed #b14c2e; }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="msg-shell">
+      <p class="eyebrow">Messaging assistant</p>
+      <h1>Landlord–tenant threads</h1>
+      <p><a href="/">← Portfolio</a> · Drafts require human review before sending.</p>
+
+      <div class="layout">
+        <aside class="card panel thread-list">
+          <h2>Threads</h2>
+          <div id="threads"></div>
+          <form id="new-thread" class="form" style="margin-top:12px">
+            <label>Subject<input name="subject" required placeholder="Rent question" /></label>
+            <label>Unit ID<input name="unitId" placeholder="unit_…" /></label>
+            <button type="submit" class="btn primary">New thread</button>
+          </form>
+        </aside>
+
+        <section class="card panel" id="thread-view">
+          <p class="empty">Select or create a thread.</p>
+        </section>
+      </div>
+    </div>
+    <script src="/messages.js" type="module"></script>
+  </body>
+</html>
